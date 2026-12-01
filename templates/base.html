@@ -25,6 +25,7 @@
                     {% else %}
                         <a href="{% url 'accounts:consumer_dashboard' %}" class="hover:text-indigo-300 transition">My Warranties</a>
                     {% endif %}
+                    <a href="{% url 'tracker:category_list' %}" class="hover:text-indigo-300 transition">Categories</a>
                     <a href="{% url 'accounts:profile' %}" class="hover:text-indigo-300 transition">My Profile</a>
                     <form action="{% url 'accounts:logout' %}" method="post" class="inline">
                         {% csrf_token %}

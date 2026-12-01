@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect
+from tracker.models import Category
 from .decorators import role_required
 from .forms import AccountRegistrationForm, AccountLoginForm, UserProfileUpdateForm
 from .models import User
@@ -87,13 +88,7 @@ def admin_dashboard_view(request):
         'consumer_count': consumer_count,
         'admin_count': admin_count,
         'recent_users': recent_users,
-        'default_categories': [
-            'Electronics',
-            'Home Appliances',
-            'Gadgets & Mobile',
-            'Computer Hardware',
-            'Furniture & Fixtures',
-        ],
+        'default_categories': Category.objects.filter(user__isnull=True),
     }
     return render(request, 'accounts/admin_dashboard.html', context)
 
