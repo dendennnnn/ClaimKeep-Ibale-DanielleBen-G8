@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Purchase | ClaimKeep{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <div class="mb-6">
+            <h1 class="text-xl font-bold text-slate-900">{{ action }} Purchase</h1>
+            <p class="text-sm text-slate-600 mt-1">Record item details, warranty expiration, and upload a digital receipt.</p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-5">
+            {% csrf_token %}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.item_name.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Item Name</label>
+                    {{ form.item_name }}
+                    {% if form.item_name.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.item_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.store_name.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Store / Merchant</label>
+                    {{ form.store_name }}
+                    {% if form.store_name.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.store_name.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.category.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                    {{ form.category }}
+                    {% if form.category.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.category.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.price.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Price (PHP)</label>
+                    {{ form.price }}
+                    {% if form.price.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.price.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="{{ form.purchase_date.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Purchase Date</label>
+                    {{ form.purchase_date }}
+                    {% if form.purchase_date.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.purchase_date.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.warranty_expiry_date.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Warranty Expiry Date (Optional)</label>
+                    {{ form.warranty_expiry_date }}
+                    {% if form.warranty_expiry_date.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.warranty_expiry_date.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div>
+                <label for="{{ form.receipt_file.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Digital Receipt (Image or PDF)</label>
+                {{ form.receipt_file }}
+                {% if form.receipt_file.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.receipt_file.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label for="{{ form.notes.id_for_label }}" class="block text-sm font-medium text-slate-700 mb-1">Notes (Optional)</label>
+                {{ form.notes }}
+                {% if form.notes.errors %}<p class="text-xs text-rose-600 mt-1">{{ form.notes.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <a href="{% url 'tracker:purchase_list' %}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</a>
+                <button type="submit" class="px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700 transition">Save Purchase</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

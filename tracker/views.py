@@ -1,9 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from accounts.decorators import role_required
 from accounts.models import User
-from .forms import CategoryForm
-from .models import Category
+from .forms import CategoryForm, PurchaseForm
+from .models import Category, Purchase
 
 
 def _can_manage_category(user, category):
@@ -84,3 +86,90 @@ def category_delete_view(request, pk):
         return redirect('tracker:category_list')
 
     return render(request, 'tracker/category_confirm_delete.html', {'category': category})
+
+
+@role_required([User.Role.CONSUMER])
+def purchase_list_view(request):
+    purchases = Purchase.objects.filter(user=request.user).select_related('category')
+    query = request.GET.get('q', '').strip()
+    category_id = request.GET.get('category', '').strip()
+    status_filter = request.GET.get('status', '').strip()
+
+    if query:
+        purchases = purchases.filter(
+            Q(item_name__icontains=query) | Q(store_name__icontains=query)
+        )
+    if category_id:
+        purchases = purchases.filter(category_id=category_id)
+
+    purchase_list = list(purchases)
+    if status_filter:
+        purchase_list = [p for p in purchase_list if p.warranty_status == status_filter]
+
+    categories = Category.objects.filter(Q(user__isnull=True) | Q(user=request.user))
+
+    return render(request, 'tracker/purchase_list.html', {
+        'purchases': purchase_list,
+        'categories': categories,
+        'query': query,
+        'selected_category': category_id,
+        'selected_status': status_filter,
+    })
+
+
+@role_required([User.Role.CONSUMER])
+def purchase_detail_view(request, pk):
+    purchase = get_object_or_404(Purchase, pk=pk, user=request.user)
+    return render(request, 'tracker/purchase_detail.html', {'purchase': purchase})
+
+
+@role_required([User.Role.CONSUMER])
+def purchase_create_view(request):
+    if request.method == 'POST':
+        form = PurchaseForm(request.POST, request.FILES, user=request.user)
+        if form.is_valid():
+            purchase = form.save(commit=False)
+            purchase.user = request.user
+            purchase.save()
+            messages.success(request, f'Purchase "{purchase.item_name}" logged successfully.')
+            return redirect('tracker:purchase_list')
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = PurchaseForm(user=request.user)
+
+    return render(request, 'tracker/purchase_form.html', {
+        'form': form,
+        'action': 'Log',
+    })
+
+
+@role_required([User.Role.CONSUMER])
+def purchase_update_view(request, pk):
+    purchase = get_object_or_404(Purchase, pk=pk, user=request.user)
+    if request.method == 'POST':
+        form = PurchaseForm(request.POST, request.FILES, instance=purchase, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f'Purchase "{purchase.item_name}" updated successfully.')
+            return redirect('tracker:purchase_detail', pk=purchase.pk)
+        messages.error(request, 'Please fix the errors below.')
+    else:
+        form = PurchaseForm(instance=purchase, user=request.user)
+
+    return render(request, 'tracker/purchase_form.html', {
+        'form': form,
+        'action': 'Edit',
+        'purchase': purchase,
+    })
+
+
+@role_required([User.Role.CONSUMER])
+def purchase_delete_view(request, pk):
+    purchase = get_object_or_404(Purchase, pk=pk, user=request.user)
+    if request.method == 'POST':
+        name = purchase.item_name
+        purchase.delete()
+        messages.success(request, f'Purchase "{name}" deleted successfully.')
+        return redirect('tracker:purchase_list')
+
+    return render(request, 'tracker/purchase_confirm_delete.html', {'purchase': purchase})
