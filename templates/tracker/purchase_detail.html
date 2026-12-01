@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ purchase.item_name }} | ClaimKeep{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <a href="{% url 'tracker:purchase_list' %}" class="text-xs font-medium text-indigo-600 hover:underline">&larr; Back to Purchases</a>
+            <h1 class="text-2xl font-bold text-slate-900 mt-1">{{ purchase.item_name }}</h1>
+            <p class="text-sm text-slate-600">{{ purchase.store_name }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'tracker:purchase_update' purchase.pk %}" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Edit</a>
+            <a href="{% url 'tracker:purchase_delete' purchase.pk %}" class="px-4 py-2 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700">Delete</a>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+        <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Category</p>
+            <p class="mt-1 font-medium text-slate-900">{{ purchase.category.name|default:"Uncategorized" }}</p>
+        </div>
+        <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Price</p>
+            <p class="mt-1 font-medium text-slate-900">₱{{ purchase.price|floatformat:2 }}</p>
+        </div>
+        <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Purchase Date</p>
+            <p class="mt-1 font-medium text-slate-900">{{ purchase.purchase_date|date:"F d, Y" }}</p>
+        </div>
+        <div>
+            <p class="text-xs font-semibold text-slate-500 uppercase">Warranty Expiry</p>
+            <p class="mt-1 font-medium text-slate-900">
+                {% if purchase.warranty_expiry_date %}
+                    {{ purchase.warranty_expiry_date|date:"F d, Y" }}
+                    <span class="text-xs text-slate-500">({{ purchase.warranty_status }})</span>
+                {% else %}
+                    No Warranty
+                {% endif %}
+            </p>
+        </div>
+        <div class="sm:col-span-2">
+            <p class="text-xs font-semibold text-slate-500 uppercase">Notes</p>
+            <p class="mt-1 text-slate-700 whitespace-pre-line">{{ purchase.notes|default:"No notes added." }}</p>
+        </div>
+        <div class="sm:col-span-2 pt-2 border-t border-slate-200">
+            <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Digital Receipt</p>
+            {% if purchase.receipt_file %}
+                <a href="{{ purchase.receipt_file.url }}" target="_blank" class="inline-flex items-center px-4 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-medium hover:bg-indigo-100 transition">
+                    View / Download Receipt
+                </a>
+            {% else %}
+                <p class="text-slate-500">No receipt uploaded.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

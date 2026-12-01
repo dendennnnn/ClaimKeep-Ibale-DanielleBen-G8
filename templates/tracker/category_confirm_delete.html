@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Category | ClaimKeep{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <h1 class="text-xl font-bold text-slate-900">Delete Category</h1>
+        <p class="text-sm text-slate-600 mt-2">
+            Are you sure you want to delete <span class="font-semibold text-slate-900">"{{ category.name }}"</span>? This action cannot be undone.
+        </p>
+
+        <form method="post" class="mt-6 flex items-center justify-end gap-3">
+            {% csrf_token %}
+            <a href="{% url 'tracker:category_list' %}" class="px-4 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancel</a>
+            <button type="submit" class="px-5 py-2.5 rounded-lg bg-rose-600 text-white text-sm font-medium hover:bg-rose-700 transition">
+                Delete Category
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

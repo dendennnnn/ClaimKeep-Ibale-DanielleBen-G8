@@ -8,6 +8,7 @@ urlpatterns = [
     path('', lambda request: redirect('accounts:dashboard_redirect'), name='home'),
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
+    path('tracker/', include('tracker.urls')),
 ]
 
 if settings.DEBUG:

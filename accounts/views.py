@@ -1,7 +1,10 @@
+from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 from django.shortcuts import render, redirect
+from tracker.models import Category, Purchase
 from .decorators import role_required
 from .forms import AccountRegistrationForm, AccountLoginForm, UserProfileUpdateForm
 from .models import User
@@ -65,12 +68,29 @@ def dashboard_redirect_view(request):
 
 @role_required([User.Role.CONSUMER])
 def consumer_dashboard_view(request):
+    purchases = Purchase.objects.filter(user=request.user).select_related('category')
+    total_spending = purchases.aggregate(total=Sum('price'))['total'] or Decimal('0.00')
+
+    active_warranties = 0
+    expiring_soon_warranties = 0
+    expired_warranties = 0
+
+    for purchase in purchases:
+        status = purchase.warranty_status
+        if status == 'Active':
+            active_warranties += 1
+        elif status == 'Expiring Soon':
+            expiring_soon_warranties += 1
+        elif status == 'Expired':
+            expired_warranties += 1
+
     context = {
-        'total_purchases': 0,
-        'total_spending': '0.00',
-        'active_warranties': 0,
-        'expiring_soon_warranties': 0,
-        'expired_warranties': 0,
+        'total_purchases': purchases.count(),
+        'total_spending': f'{total_spending:,.2f}',
+        'active_warranties': active_warranties,
+        'expiring_soon_warranties': expiring_soon_warranties,
+        'expired_warranties': expired_warranties,
+        'recent_purchases': purchases[:5],
     }
     return render(request, 'accounts/consumer_dashboard.html', context)
 
@@ -87,13 +107,7 @@ def admin_dashboard_view(request):
         'consumer_count': consumer_count,
         'admin_count': admin_count,
         'recent_users': recent_users,
-        'default_categories': [
-            'Electronics',
-            'Home Appliances',
-            'Gadgets & Mobile',
-            'Computer Hardware',
-            'Furniture & Fixtures',
-        ],
+        'default_categories': Category.objects.filter(user__isnull=True),
     }
     return render(request, 'accounts/admin_dashboard.html', context)
 
