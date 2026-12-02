@@ -47,7 +47,7 @@
         <div class="sm:col-span-2 pt-2 border-t border-slate-200">
             <p class="text-xs font-semibold text-slate-500 uppercase mb-2">Digital Receipt</p>
             {% if purchase.receipt_file %}
-                <a href="{{ purchase.receipt_file.url }}" target="_blank" class="inline-flex items-center px-4 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-medium hover:bg-indigo-100 transition">
+                <a href="{% url 'tracker:purchase_receipt' purchase.pk %}" target="_blank" class="inline-flex items-center px-4 py-2 rounded-lg bg-indigo-50 text-indigo-700 text-sm font-medium hover:bg-indigo-100 transition">
                     View / Download Receipt
                 </a>
             {% else %}
