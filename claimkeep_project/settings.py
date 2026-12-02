@@ -1,4 +1,5 @@
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 from django.contrib.messages import constants as messages
@@ -52,7 +53,6 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'claimkeep_project.wsgi.application'
 
-# PostgreSQL / Supabase Database (Replaces lines 72-80 SQLite config)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -66,6 +66,12 @@ DATABASES = {
         },
     }
 }
+
+if 'test' in sys.argv:
+    DATABASES['default'] = {
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': ':memory:',
+    }
 
 AUTH_USER_MODEL = 'accounts.User'
 
