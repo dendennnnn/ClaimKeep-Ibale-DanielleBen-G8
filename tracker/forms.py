@@ -1,3 +1,4 @@
+import os
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -8,6 +9,9 @@ INPUT_CLASSES = (
     'w-full px-4 py-2.5 rounded-lg border border-slate-300 '
     'focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:border-transparent text-sm'
 )
+
+ALLOWED_RECEIPT_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.pdf'}
+MAX_RECEIPT_SIZE_BYTES = 5 * 1024 * 1024
 
 
 class CategoryForm(forms.ModelForm):
@@ -80,7 +84,10 @@ class PurchaseForm(forms.ModelForm):
                 'placeholder': '0.00',
             }),
             'warranty_expiry_date': forms.DateInput(attrs={'class': INPUT_CLASSES, 'type': 'date'}),
-            'receipt_file': forms.ClearableFileInput(attrs={'class': INPUT_CLASSES}),
+            'receipt_file': forms.ClearableFileInput(attrs={
+                'class': INPUT_CLASSES,
+                'accept': '.jpg,.jpeg,.png,.webp,.pdf',
+            }),
             'notes': forms.Textarea(attrs={
                 'class': INPUT_CLASSES,
                 'rows': 3,
@@ -96,6 +103,20 @@ class PurchaseForm(forms.ModelForm):
                 Q(user__isnull=True) | Q(user=user)
             )
         self.fields['category'].empty_label = 'Select a category (optional)'
+
+    def clean_receipt_file(self):
+        receipt = self.cleaned_data.get('receipt_file')
+        if not receipt:
+            return receipt
+
+        ext = os.path.splitext(receipt.name)[1].lower()
+        if ext not in ALLOWED_RECEIPT_EXTENSIONS:
+            raise ValidationError('Only JPG, PNG, WEBP, and PDF receipt files are allowed.')
+
+        if receipt.size > MAX_RECEIPT_SIZE_BYTES:
+            raise ValidationError('Receipt file size must not exceed 5 MB.')
+
+        return receipt
 
     def clean(self):
         cleaned_data = super().clean()

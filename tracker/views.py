@@ -1,3 +1,4 @@
+from django.http import FileResponse, Http404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -173,3 +174,14 @@ def purchase_delete_view(request, pk):
         return redirect('tracker:purchase_list')
 
     return render(request, 'tracker/purchase_confirm_delete.html', {'purchase': purchase})
+
+
+@role_required([User.Role.CONSUMER])
+def purchase_receipt_download_view(request, pk):
+    purchase = get_object_or_404(Purchase, pk=pk, user=request.user)
+    if not purchase.receipt_file:
+        raise Http404('No receipt file attached to this purchase.')
+    try:
+        return FileResponse(purchase.receipt_file.open('rb'), as_attachment=False)
+    except FileNotFoundError:
+        raise Http404('Receipt file could not be found.')
