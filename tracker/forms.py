@@ -104,6 +104,24 @@ class PurchaseForm(forms.ModelForm):
             )
         self.fields['category'].empty_label = 'Select a category (optional)'
 
+    def clean_item_name(self):
+        item_name = self.cleaned_data.get('item_name', '').strip()
+        if not item_name:
+            raise ValidationError('Item name is required.')
+        return item_name
+
+    def clean_store_name(self):
+        store_name = self.cleaned_data.get('store_name', '').strip()
+        if not store_name:
+            raise ValidationError('Store name is required.')
+        return store_name
+
+    def clean_price(self):
+        price = self.cleaned_data.get('price')
+        if price is not None and price < 0:
+            raise ValidationError('Price cannot be negative.')
+        return price
+
     def clean_receipt_file(self):
         receipt = self.cleaned_data.get('receipt_file')
         if not receipt:

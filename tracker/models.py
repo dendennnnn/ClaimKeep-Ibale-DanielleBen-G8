@@ -1,5 +1,7 @@
 from datetime import timedelta
+from decimal import Decimal
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
@@ -44,7 +46,11 @@ class Purchase(models.Model):
     item_name = models.CharField(max_length=150)
     store_name = models.CharField(max_length=150)
     purchase_date = models.DateField()
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.00'))],
+    )
     warranty_expiry_date = models.DateField(null=True, blank=True)
     receipt_file = models.FileField(upload_to='receipts/', null=True, blank=True)
     notes = models.TextField(blank=True)
