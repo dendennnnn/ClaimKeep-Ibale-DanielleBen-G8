@@ -9,7 +9,7 @@ A Django + Supabase (PostgreSQL) web application for tracking personal purchases
 ## Test Accounts
 | Role | Username / Email | Password |
 | :--- | :--- | :--- |
-| **Admin** | `adminclaimkeep.com` | `AdminPass123!` |
+| **Admin** | `admin@claimkeep.com` | `AdminPass123!` |
 | **Consumer** | `denibale05@gmail.com` | `Dendengwapo1-` |
 
 ## Features
