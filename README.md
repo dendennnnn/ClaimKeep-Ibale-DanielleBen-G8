@@ -20,3 +20,10 @@ A Django + Supabase (PostgreSQL) web application for tracking personal purchases
    python -m venv venv
    .\venv\Scripts\Activate.ps1
    pip install -r requirements.txt
+
+## Running Automated Tests
+
+Activate the virtual environment and run the Django test suite:
+
+```powershell
+python manage.py test   
